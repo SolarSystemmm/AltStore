@@ -1,0 +1,36 @@
+name: Build AltStore
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 120
+
+    steps:
+
+      - name: Run build script
+        run: |
+          chmod +x ./build-altstore-fix.sh
+          ./build-altstore-fix.sh
+
+      - name: Collect build outputs
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp -R "$HOME/Desktop/AltStore-Fixed/AltServer.app" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          cp "$HOME/Desktop/AltStore-Fixed/AltStore.ipa" "$GITHUB_WORKSPACE/artifacts/" 2>/dev/null || true
+          ls -la "$GITHUB_WORKSPACE/artifacts"
+
+      - name: Upload build outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AltStore-build
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
